@@ -1,11 +1,14 @@
 'use strict';
-const CACHE_NAME = 'sneha-sinchana-pwa-v6';
+const CACHE_NAME = 'sneha-sinchana-pwa-v8';
 const SCOPE_URL = new URL('./', self.registration.scope);
 const CORE_FILES = [
   new URL('./', self.registration.scope).href,
   new URL('./manifest.webmanifest', self.registration.scope).href,
   new URL('./icon-192.png', self.registration.scope).href,
-  new URL('./icon-512.png', self.registration.scope).href
+  new URL('./icon-512.png', self.registration.scope).href,
+  new URL('./html2canvas.min.js', self.registration.scope).href,
+  new URL('./jspdf.umd.min.js', self.registration.scope).href,
+  new URL('./ably.min.js', self.registration.scope).href
 ];
 
 self.addEventListener('install', event => {

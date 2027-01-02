@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#14386b">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://cdn.ably.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://*.ably.io https://*.ably.com https://*.ably-realtime.com wss://*.ably.io wss://*.ably.com wss://*.ably-realtime.com; frame-src 'self' blob:; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://*.ably.io https://*.ably.com https://*.ably-realtime.com wss://*.ably.io wss://*.ably.com wss://*.ably-realtime.com; frame-src 'self' blob:; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'">
 <meta name="description" content="Sneha Sinchana group member, payment and ledger management">
 <link rel="manifest" href="./manifest.webmanifest">
 <title>Sneha Sinchana</title>
@@ -666,7 +666,7 @@ async function rtPull(){
 function rtChanged(m){const d=m&&m.data;if(!d||Number(d.revision)<=rtRevision)return;rtPull()}
 async function startAbly(){
  try{
-  if(!window.Ably)await new Promise((res,rej)=>{const x=document.createElement('script');x.src='https://cdn.ably.com/lib/ably.min-2.js';x.onload=res;x.onerror=()=>rej(Error('Ably SDK'));document.head.appendChild(x)});
+  if(!window.Ably)await new Promise((res,rej)=>{const x=document.createElement('script');x.src='ably.min.js';x.integrity='sha384-MoE/HqOZDV2tydBwgMCyQ4JcofBa0KR0KYH7IjdEUtt5Q2zari7P29NzaUU4E2Pi';x.onload=res;x.onerror=()=>rej(Error('Ably SDK'));document.head.appendChild(x)});
   const probe=await api('ablyToken',{});
   if(!probe.ok){say('rtSyncStatus','Real-time Push ಇಲ್ಲ; ಪ್ರತಿ 30 ಸೆಕೆಂಡ್‌ಗೆ ಸ್ವಯಂ ಪರಿಶೀಲಿಸಲಾಗುತ್ತದೆ.','');return}
   let first=probe.tokenRequest;
@@ -778,7 +778,7 @@ function show(k){TAB=k;if($('phNote'))$('phNote').textContent='';document.queryS
  document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===k))}
 
 /* ---------- data helpers ---------- */
-const years=()=>{const s=new Set(DB.entries.map(e=>e.year));s.add(new Date().getFullYear());return [...s].sort((a,b)=>b-a)};
+const years=()=>{const s=new Set(DB.entries.map(e=>e.year));const n=new Date();s.add(n.getFullYear());s.add(new Date(n.getFullYear(),n.getMonth()-3,1).getFullYear());return [...s].sort((a,b)=>b-a)};
 const sum=a=>a.reduce((s,e)=>s+e.amount,0);
 function fillYearSel(id,all){const el=$(id),cur=el.value;el.innerHTML=(all?`<option value="">${t('allYears')}</option>`:'')+years().map(y=>`<option>${y}</option>`).join('');
  if(cur&&[...el.options].some(o=>o.value===cur))el.value=cur;else if(!all)el.value=String(new Date().getFullYear())}
@@ -1923,18 +1923,18 @@ function csvIf(){const R=[['Name','Type','Given','Amount','Rate','Instalments','
 function pdfBusy(msg){let o=document.getElementById('pdfBusy');if(!msg){if(o)o.remove();return}if(!o){o=document.createElement('div');o.id='pdfBusy';o.style.cssText='position:fixed;inset:0;background:rgba(255,255,255,.97);z-index:100000;display:flex;align-items:center;justify-content:center;font:600 16px sans-serif;color:#1f3a5f;padding:20px;text-align:center';document.body.appendChild(o)}o.textContent=msg}
 function saveBlob(b,name){const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000)}
 function tabLabel(){const b=document.querySelector('#tabs button.on');return b?b.textContent.trim():TAB}
-/* libraries (html2canvas + jsPDF) are loaded on demand from cdnjs, which the page CSP already allows */
-function loadScriptOnce(key,src,ready){
+/* libraries (html2canvas + jsPDF) are self-hosted, loaded on demand and checked with SRI */
+function loadScriptOnce(key,src,sri,ready){
  if(ready())return Promise.resolve();
  window.__ldp=window.__ldp||{};
  if(window.__ldp[key])return window.__ldp[key];
- return window.__ldp[key]=new Promise((res,rej)=>{const x=document.createElement('script');x.src=src;x.async=true;
+ return window.__ldp[key]=new Promise((res,rej)=>{const x=document.createElement('script');x.src=src;x.integrity=sri;x.async=true;
   x.onload=()=>{if(ready())res();else{window.__ldp[key]=null;rej(new Error('PDF library: '+key))}};
   x.onerror=()=>{window.__ldp[key]=null;rej(new Error(L2('PDF ಲೈಬ್ರರಿ ಲೋಡ್ ಆಗಲಿಲ್ಲ (ಇಂಟರ್ನೆಟ್ ಬೇಕು)','PDF library could not load (internet needed)')))};
   document.head.appendChild(x)})}
 function loadPdfLib(){return Promise.all([
- loadScriptOnce('h2c','https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js',()=>!!window.html2canvas),
- loadScriptOnce('jspdf','https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js',()=>!!(window.jspdf&&window.jspdf.jsPDF))])}
+ loadScriptOnce('h2c','html2canvas.min.js','sha384-ZZ1pncU3bQe8y31yfZdMFdSpttDoPmOZg2wguVK9almUodir1PghgT0eY7Mrty8H',()=>!!window.html2canvas),
+ loadScriptOnce('jspdf','jspdf.umd.min.js','sha384-JcnsjUPPylna1s1fvi1u12X5qjY5OL56iySh75FdtrwhO/SWXgMjoVqcKyIIWOLk',()=>!!(window.jspdf&&window.jspdf.jsPDF))])}
 /* clean report stylesheet - lives only inside the hidden render frame, so the app CSS (and the phone's
    narrow-screen media queries) can never change the layout between measuring and drawing */
 function pdfDocCss(F,print,land){return '*{box-sizing:border-box}html,body{margin:0;padding:0;background:#fff}'
