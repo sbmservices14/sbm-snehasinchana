@@ -1,5 +1,5 @@
 'use strict';
-const CACHE_NAME = 'sneha-sinchana-pwa-v8';
+const CACHE_NAME = 'sneha-sinchana-pwa-v9';
 const SCOPE_URL = new URL('./', self.registration.scope);
 const CORE_FILES = [
   new URL('./', self.registration.scope).href,
